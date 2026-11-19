@@ -73,6 +73,8 @@ def create_version(repository, gameInfo, ez2_version_history, game_prefix="ez2",
     latest_version_file.write(str(game_version))
     latest_version_file.close()
 
+    remove_version_file(repository, version_change)
+
     repository.add_files([gameInfo.GetFilepath(), ez2_version_history.GetFilepath(), latest_version_filepath])
 
     if additional_gameInfo:
@@ -80,25 +82,18 @@ def create_version(repository, gameInfo, ez2_version_history, game_prefix="ez2",
         additional_gameInfo.SaveToFile()
         repository.add_files([additional_gameInfo.GetFilepath()])
 
-
-    if(version_change == "major"):
-        major_version_filepath=os.path.join(repository.get_filepath(), 'major_version')
-        try:
-            os.remove(major_version_filepath)
-            repository.remove_files([major_version_filepath])
-        except FileNotFoundError:
-            print("Could not remove file '{}' because the file could not be found.".format(major_version_filepath))
-
-    if(version_change == "minor"):
-        minor_version_filepath=os.path.join(repository.get_filepath(), 'minor_version')
-        try:
-            os.remove(minor_version_filepath)
-            repository.remove_files([minor_version_filepath])
-        except FileNotFoundError:
-            print("Could not remove file '{}' because the file could not be found.".format(minor_version_filepath))
-
-
     return commit_tag_and_push(repository, game_version, summary)
+
+def remove_version_file(repository, version_change):
+    version_filepath=os.path.join(repository.get_filepath(), version_change + '_version')
+    try:
+        os.remove(version_filepath)
+        repository.remove_files([version_filepath])
+        return version_filepath
+    except FileNotFoundError:
+        print("Could not remove file '{}' because the file could not be found.".format(version_filepath))
+        return ""
+
 
 def main():
     print("Running script: " + sys.argv[0])
