@@ -195,21 +195,6 @@ function automated_package_build {
 
 	USERNAME=$(git config user.name)
 
-	# Checkout the branch then switch back
-	git checkout -b $NEWBRANCH --track $REMOTE/$NEWBRANCH
-	[ $(git branch --show-current) == $NEWBRANCH ] || git checkout $NEWBRANCH
-	[ $(git branch --show-current) == $NEWBRANCH ] || {
-		echo "Failed to check out branch $NEWBRANCH!"
-		read
-		return 1
-	}
-	git pull $REMOTE $NEWBRANCH
-	git checkout $CURBRANCH || {
-		echo "Failed to switch back to $CURBRANCH!"
-		read
-		return 1
-	}
-
 	# Change directory to sourcemods
 	cd ../
 
