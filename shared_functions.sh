@@ -199,7 +199,7 @@ function automated_package_build {
 
 	# Use git to do a 'lightweight' copy
 	echo "Running clone command..."
-	clone_command="git lfs clone --single-branch --branch ${$REMOTE}/${$NEWBRANCH} ${OLDFOLDERNAME} ${NEWFOLDERNAME}"
+	clone_command="git lfs clone --single-branch --branch ${REMOTE}/${NEWBRANCH} ${OLDFOLDERNAME} ${NEWFOLDERNAME}"
 	echo $clone_command
 	eval $clone_command
 
