@@ -185,6 +185,7 @@ function automated_package_build {
 
 	OLDFOLDERNAME=$(basename "$PWD")
 	echo "The source workspace for this build is $OLDFOLDERNAME."
+	echo "The destination directory for this build is $NEWFOLDERNAME."
 
 	export NEWBRANCH="steam"
 
@@ -193,13 +194,14 @@ function automated_package_build {
 	# Store the current branch - we'll need it
 	CURBRANCH=$(git branch --show-current)
 
-	USERNAME=$(git config user.name)
-
 	# Change directory to sourcemods
 	cd ../
 
 	# Use git to do a 'lightweight' copy
-	git lfs clone --single-branch --branch $REMOTE/$NEWBRANCH $OLDFOLDERNAME $NEWFOLDERNAME
+	echo "Running clone command..."
+	clone_command="git lfs clone --single-branch --branch ${$REMOTE}/${$NEWBRANCH} ${OLDFOLDERNAME} ${NEWFOLDERNAME}"
+	echo $clone_command
+	eval $clone_command
 
 	echo "Please be patient, this might take a while..."
 
