@@ -246,7 +246,7 @@ function automated_package_build {
 
 	# Change directory
 	echo "Switch directory to $NEWFOLDERNAME"
-	cd $NEWFOLDERNAME
+	cd $NEWFOLDERNAME || { echo "Failed to change directory!"; return 1; }
 
 	# Reset
 	echo "Resetting to last commit..."
@@ -254,7 +254,8 @@ function automated_package_build {
 
 	# Remove the origin pointing at the original local repo and replace it with the remote
 	echo "Adding a remote for $REMOTE..."
-	git remote add $REMOTE $REMOTE_URL
+	git remote remove $REMOTE
+	git remote add $REMOTE $REMOTE_URL || { echo "Failed to add remote!"; return 1; }
 
 	# Fetch changes from remote
 	echo "Fetching from remote $REMOTE..."
@@ -262,15 +263,15 @@ function automated_package_build {
 
 	# Check out the target branch
 	echo "Checking out target branch $NEWBRANCH"
-	git checkout $NEWBRANCH
+	git switch $NEWBRANCH || { echo "Failed to change branches!"; return 1; }
 
 	# Update
 	echo "Pulling latest changes from remote..."
 	git merge "${REMOTE}/${NEWBRANCH}"
 
 	# Merge any unmerged changes from master
-	echo "Updating branch from master..."
-	git pull "${REMOTE}/${CURBRANCH}"
+	echo "Updating branch from $CURBRANCH..."
+	git merge "${REMOTE}/${CURBRANCH}"
 
 	if ! git diff-index --quiet HEAD --; then
 	 	echo "There are uncommited changes on this repository."
