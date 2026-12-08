@@ -156,7 +156,7 @@ function automated_package_build {
 
 	export SUMMARY=$(git log $REMOTE/steam..HEAD --oneline --format=%s --max-count=5)
 	
-	python -m sourcemod_versioner.tools.compile_maps --game="$(pwd)" --prefix="${PREFIX}" --phase="${PHASE}" --buildgraphs="1" --worldtextureshadows="1"
+	python -m sourcemod_versioner.tools.compile_maps --game="$(pwd)" --prefix="${PREFIX}" --phase="${PHASE}" $ADDITIONAL_MAP_COMPILE_ARGS
 
 	# Build cubemaps. With no good way to measure, we will just wait 5 minutes
 	export AUTOCUBEMAP_FILE_LINES=$(wc -l tools/autocubemap_ez2.txt | awk '{ print $1 }')
