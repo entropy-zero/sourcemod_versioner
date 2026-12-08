@@ -199,7 +199,7 @@ function automated_package_build {
 
 	# Use git to do a 'lightweight' copy
 	echo "Running clone command..."
-	clone_command="git lfs clone --single-branch --branch ${REMOTE}/${NEWBRANCH} ${OLDFOLDERNAME} ${NEWFOLDERNAME}"
+	clone_command="git clone ${OLDFOLDERNAME} ${NEWFOLDERNAME}"
 	echo $clone_command
 	eval $clone_command
 
@@ -253,16 +253,24 @@ function automated_package_build {
 	git reset HEAD --hard
 
 	# Remove the origin pointing at the original local repo and replace it with the remote
-	echo "Adding a remote for $REMOTE.."
+	echo "Adding a remote for $REMOTE..."
 	git remote add $REMOTE $REMOTE_URL
+
+	# Fetch changes from remote
+	echo "Fetching from remote $REMOTE..."
+	git fetch $REMOTE
+
+	# Check out the target branch
+	echo "Checking out target branch $NEWBRANCH"
+	git checkout $NEWBRANCH
 
 	# Update
 	echo "Pulling latest changes from remote..."
-	git pull $REMOTE $NEWBRANCH
+	git merge "${REMOTE}/${NEWBRANCH}"
 
 	# Merge any unmerged changes from master
 	echo "Updating branch from master..."
-	git pull $REMOTE $CURBRANCH
+	git pull "${REMOTE}/${CURBRANCH}"
 
 	if ! git diff-index --quiet HEAD --; then
 	 	echo "There are uncommited changes on this repository."
