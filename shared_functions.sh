@@ -177,6 +177,7 @@ function automated_package_build {
 
 	# Write patchnotes for this release to the documents folder
 	export NEW_VERSION=$(cat latest_version.txt)
+	ls documents || mkdir documents
 	export DOCUMENT_FILEPATH="./documents/${NEWFOLDERNAME}.md"
 	python -m sourcemod_versioner.tools.document_version --game="$(pwd)" --prefix="${PREFIX}" --phase="${PHASE}" --summary="${SUMMARY}" --old_version="${OLD_VERSION}" --new_version="${NEW_VERSION}" --output_filepath="${DOCUMENT_FILEPATH}" || { echo "document_version script exited with nonzero status code!"; return 1; }
 	git add $DOCUMENT_FILEPATH
