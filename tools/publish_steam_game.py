@@ -44,6 +44,7 @@ def main():
     latest_private_versions = {}
     latest_public_versions = {}
     builds_to_copy = {}
+    build_bat_scripts_to_run = set()
 
     ##################################################
     # Automated version build loop
@@ -83,6 +84,8 @@ def main():
             else:
                 print(game_key, "is now version", new_tag)
                 builds_to_copy[os.path.join(working_directory, new_tag)] = os.path.join(launchpad_directory, game_value["launchpad_directory"])
+                if "build_bat_script" in game_value:
+                    build_bat_scripts_to_run = build_bat_scripts_to_run.union(game_value["build_bat_script"].split(","))
                 changes_to_publish = True
 
     if not changes_to_publish:
@@ -141,11 +144,8 @@ def main():
         ##################################################
         # Publish to Steam
         ##################################################
-        print(subprocess.run(["cmd.exe", "/c", os.path.join(launchpad_directory, "run_build_EZ2.bat")], 
-                    capture_output=True))
-        print(subprocess.run(["cmd.exe", "/c",os.path.join(launchpad_directory, "run_build_EZ2_DLC.bat")], 
-                    capture_output=True))
-        print(subprocess.run(["cmd.exe", "/c",os.path.join(launchpad_directory, "run_build_EZ1.bat")], 
+        for build_bat_script_to_run in build_bat_scripts_to_run:
+           print(subprocess.run(["cmd.exe", "/c", os.path.join(launchpad_directory, build_bat_script_to_run)], 
                     capture_output=True))
 
 if __name__ == '__main__':
