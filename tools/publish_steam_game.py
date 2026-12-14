@@ -145,6 +145,7 @@ def main():
         # Publish to Steam
         ##################################################
         for build_bat_script_to_run in build_bat_scripts_to_run:
+           print("Running upload script: " + build_bat_script_to_run)
            print(subprocess.run(["cmd.exe", "/c", os.path.join(launchpad_directory, build_bat_script_to_run)], 
                     capture_output=True))
 
